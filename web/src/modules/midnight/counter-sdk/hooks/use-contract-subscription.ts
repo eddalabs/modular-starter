@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ContractControllerInterface } from "../api/contractController";
 import { Observable } from "rxjs";
 import { useWallet } from "../../wallet-widget/hooks/useWallet";
-import { ContractDeployment, ContractFollow } from "../contexts";
+import { ContractDeployment } from "../contexts";
 import { useDeployedContracts } from "./use-deployment";
 import { useProviders } from "./use-providers";
 
@@ -22,12 +22,6 @@ export const useContractSubscription = () => {
     useState<ContractControllerInterface>();
   const [derivedState, setDerivedState] = useState<DerivedState>();
   const joinedWithRef = useRef<unknown>(null);
-
-  const onDeploy = async (): Promise<ContractFollow> => {
-    const contractFollow = await deploy.deployContract();
-    setCounterDeploymentObservable(contractFollow.observable);
-    return contractFollow;
-  }
 
   const onJoin = useCallback(async (): Promise<void> => {
     setCounterDeploymentObservable(deploy.joinContract().observable);
@@ -92,7 +86,6 @@ export const useContractSubscription = () => {
   return {
     deployedContractAPI,
     derivedState,
-    onDeploy,
     providers
   };
 };

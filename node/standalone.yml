@@ -7,12 +7,9 @@ services:
       - "6300:6300"
     environment:
       RUST_BACKTRACE: "full"
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:6300/version']
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
+    # No healthcheck: the proof-server image has no curl/shell to probe with.
+    # Readiness is checked from the host by api.waitForProofServer (deploy
+    # scripts) and by log-based wait strategies (testcontainers).
   indexer:
     container_name: 'counter-indexer'
     image: 'midnightntwrk/indexer-standalone:4.0.1'

@@ -6,9 +6,9 @@ import { Counter, CounterPrivateState, createPrivateState } from '@eddalabs/cont
 import { contracts, types } from '@midnight-ntwrk/midnight-js';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
 
-const counterCompiledContract = CompiledContract.make('counter', Counter.Contract).pipe(
+const counterCompiledContract = CompiledContract.make('modular', Counter.Contract).pipe(
   CompiledContract.withVacantWitnesses,
-  CompiledContract.withCompiledFileAssets(`${window.location.origin}/midnight/counter`),
+  CompiledContract.withCompiledFileAssets(`${window.location.origin}/midnight/modular`),
 );
 
 export interface ContractControllerInterface {
@@ -54,7 +54,7 @@ export class ContractController implements ContractControllerInterface {
       ],
       (ledgerState, privateState, userActions) => {
         const result: DerivedState = {
-          round: ledgerState.round,
+          round: ledgerState.Counter__round,
           privateState: privateState,
           turns: userActions,
         };
@@ -91,38 +91,6 @@ export class ContractController implements ContractControllerInterface {
       });
       throw e;
     }
-  }
-
-  static async deploy(
-    contractPrivateStateId: typeof CounterPrivateStateId,    
-    providers: CounterProviders,
-    logger: Logger,
-  ): Promise<ContractController> {
-    logger.info({
-      deployContract: {
-        action: "Deploying contract",
-        contractPrivateStateId, 
-        providers       
-      },
-    });    
-    const deployedContract = await contracts.deployContract(providers, {
-      compiledContract: counterCompiledContract,
-      privateStateId: contractPrivateStateId,
-      initialPrivateState: await ContractController.getPrivateState(contractPrivateStateId, providers.privateStateProvider),
-    });
-
-    const contractAddress = deployedContract.deployTxData.public.contractAddress;
-
-    logger.info({
-      contractDeployed: {
-        action: "Contract was deployed",
-        contractAddress,
-        contractPrivateStateId,
-        finalizedDeployTxData: deployedContract.deployTxData.public,
-      },
-    });
-
-    return new ContractController(contractPrivateStateId, deployedContract, providers, logger);
   }
 
   static async join(

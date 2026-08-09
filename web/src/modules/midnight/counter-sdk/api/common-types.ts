@@ -10,14 +10,14 @@ export type CounterProviders = types.MidnightProviders<CounterCircuits, typeof C
 
 export type CounterContract = Counter.Contract<CounterPrivateState>;
 
-export type DeployedCounterContract = contracts.DeployedContract<CounterContract> | contracts.FoundContract<CounterContract>;
+export type DeployedCounterContract = contracts.FoundContract<CounterContract>;
 
 export type UserAction = {
   increment: string | undefined;  
 };
 
 export type DerivedState = {
-  readonly round: Counter.Ledger["round"];
+  readonly round: Counter.Ledger["Counter__round"];
   readonly privateState: CounterPrivateState;
   readonly turns: UserAction;
 };

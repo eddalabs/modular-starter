@@ -6,7 +6,7 @@ import {
   Contract,
   type Ledger,
   ledger
-} from "../../managed/counter/contract/index.js";
+} from "../../managed/modular/contract/index.js";
 import {
   type CounterPrivateState,
   createPrivateState,

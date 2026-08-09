@@ -5,7 +5,6 @@ import {
 import { type ContractAddress } from "@midnight-ntwrk/compact-runtime";
 import { BehaviorSubject } from "rxjs";
 import { type Logger } from "pino";
-import { type LocalStorageProps } from "./counter-localStorage-class";
 import {
   ContractController,
   ContractControllerInterface,
@@ -38,15 +37,13 @@ export interface ContractFollow {
   address?: ContractAddress;
 }
 
-export interface DeployedAPIProvider {  
+export interface DeployedAPIProvider {
   readonly joinContract: () => ContractFollow;
-  readonly deployContract: () => Promise<ContractFollow>;
 }
 
 export class DeployedTemplateManager implements DeployedAPIProvider {
   constructor(
     private readonly logger: Logger,
-    private readonly localState: LocalStorageProps,    
     private readonly contractAddress: ContractAddress,
     private readonly providers?: CounterProviders
   ) {}
@@ -66,63 +63,12 @@ export class DeployedTemplateManager implements DeployedAPIProvider {
     return contractFollow;
   }
 
-  async deployContract(): Promise<ContractFollow> {
-    const deployment = new BehaviorSubject<ContractDeployment>({
-      status: "in-progress",
-    });
-
-    const address = await this.deploy(deployment);
-
-    return { observable: deployment, address };
-  }
-
-  private async deploy(
-    deployment: BehaviorSubject<ContractDeployment>
-  ): Promise<string | undefined> {
-    try {
-      if (this.providers) {
-        const api = await ContractController.deploy(
-          CounterPrivateStateId,
-          this.providers,
-          this.logger
-        );
-        this.localState.addContract(api.deployedContractAddress);
-
-        deployment.next({
-          status: "deployed",
-          api,
-          address: api.deployedContractAddress,
-        });
-        return api.deployedContractAddress;
-      } else {
-        deployment.next({
-          status: "failed",
-          error: new Error("Providers are not available"),
-        });
-      }
-    } catch (error: unknown) {
-      this.logger.error(error);
-      deployment.next({
-        status: "failed",
-        error: error instanceof Error ? error : new Error(String(error)),
-      });
-    }
-    return undefined;
-  }
-
   private async join(
     deployment: BehaviorSubject<ContractDeployment>,
     contractAddress: ContractAddress
   ): Promise<void> {
     try {
       if (this.providers) {
-
-        // const item = this.localState.getContractPrivateId(contractAddress);
-        // if (item != null) {
-        // } else {
-        //   this.localState.setContractPrivateId(CounterPrivateStateId, contractAddress);
-        // }
-        
         const api = await ContractController.join(
           CounterPrivateStateId,
           this.providers,

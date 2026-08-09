@@ -3,7 +3,6 @@ import { createContext, useMemo } from 'react';
 import { type Logger } from 'pino';
 
 import type { DeployedAPIProvider } from './counter-deployment-class';
-import { useLocalState } from '../hooks/use-localStorage';
 import { DeployedTemplateManager } from './counter-deployment-class';
 
 import { ContractAddress } from '@midnight-ntwrk/compact-runtime';
@@ -17,11 +16,10 @@ export type DeployedProviderProps = PropsWithChildren<{
 }>;
 
 export const DeployedProvider = ({ logger, contractAddress, children }: DeployedProviderProps) => {
-  const localState = useLocalState();
   const providers = useProviders();
   const manager = useMemo(() => {
-    return new DeployedTemplateManager(logger, localState, contractAddress, providers?.providers);
-  }, [logger, localState, providers?.providers]);
+    return new DeployedTemplateManager(logger, contractAddress, providers?.providers);
+  }, [logger, contractAddress, providers?.providers]);
 
   return (
     <DeployedProviderContext.Provider value={manager}>

@@ -8,7 +8,7 @@
     "build": "pnpm copy-contract-keys && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "copy-contract-keys": "mkdir -p ./public/midnight/counter/keys && mkdir -p ./public/midnight/counter/zkir && cp -r ../contract/src/managed/counter/keys/* ./public/midnight/counter/keys && cp -r ../contract/src/managed/counter/zkir/* ./public/midnight/counter/zkir"
+    "copy-contract-keys": "mkdir -p ./public/midnight/modular/keys && mkdir -p ./public/midnight/modular/zkir && cp -r ../contract/src/managed/modular/keys/* ./public/midnight/modular/keys && cp -r ../contract/src/managed/modular/zkir/* ./public/midnight/modular/zkir"
   },
   "dependencies": {
     "@eddalabs/contract": "workspace:*",

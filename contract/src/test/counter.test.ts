@@ -25,7 +25,7 @@ describe("Counter smart contract", () => {
     const initialLedgerState = simulator.as("p1").getLedger();
     const initialPrivateState = simulator.as("p1").getPrivateState();
     const circuitContext = simulator.as("p1").getCircuitContext();
-    expect(initialLedgerState.round).toEqual(0n);
+    expect(initialLedgerState.Counter__round).toEqual(0n);
     expect(initialPrivateState).toEqual({ privateCounter: 0 });
 
     logger.info({
@@ -51,7 +51,7 @@ describe("Counter smart contract", () => {
   it("increments the counter correctly", () => {
     const simulator = createSimulator();
     const nextLedgerState = simulator.as("p1").increment();
-    expect(nextLedgerState.round).toEqual(1n);
+    expect(nextLedgerState.Counter__round).toEqual(1n);
     const nextPrivateState = simulator.as("p1").getPrivateState();
     expect(nextPrivateState).toEqual({ privateCounter: 0 });
     const circuitContext = simulator.as("p1").getCircuitContext();

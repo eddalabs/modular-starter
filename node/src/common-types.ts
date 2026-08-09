@@ -17,7 +17,7 @@ export type UserAction = {
 };
 
 export type DerivedState = {
-  readonly round: Counter.Ledger["round"];
+  readonly round: Counter.Ledger["Counter__round"];
 };
 
 export const emptyState: DerivedState = {

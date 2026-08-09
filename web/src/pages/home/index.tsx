@@ -16,7 +16,7 @@ export function Home() {
     },
     {
       title: 'Counter Contract',
-      description: 'Deploy and interact with a privacy-preserving smart contract. Experience zero-knowledge proofs in action.',
+      description: 'Interact with a deployed privacy-preserving smart contract. Experience zero-knowledge proofs in action.',
       icon: Hash,
       path: '/counter' as const,
       accent: 'from-blue-500/10 to-blue-500/5',

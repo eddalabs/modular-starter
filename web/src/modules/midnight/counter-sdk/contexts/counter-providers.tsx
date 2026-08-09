@@ -104,7 +104,7 @@ export const Provider = ({ children, logger }: ProviderProps) => {
       return undefined;
     }
     return new CachedFetchZkConfigProvider<CounterCircuits>(
-      `${window.location.origin}/midnight/counter`,
+      `${window.location.origin}/midnight/modular`,
       fetch.bind(window),
       () => {},
     );

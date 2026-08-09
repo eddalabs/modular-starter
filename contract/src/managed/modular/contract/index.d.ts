@@ -19,7 +19,7 @@ export type Circuits<PS> = {
 }
 
 export type Ledger = {
-  readonly round: bigint;
+  readonly Counter__round: bigint;
 }
 
 export type ContractReferenceLocations = any;

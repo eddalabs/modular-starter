@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../../../",
+  "sources": ["src/modular.compact", "src/./modules/counter/Counter.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAA;;;;;;;;;;MAgBA,AAAA,SAEC;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GACA;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;ICWE;;;;;;;;;yEAA8B;;;;;;;GDQ/B;ECNC,AAAA,YAEC;UADC,KAAM;IAAN;;;;;;;;;;6FAAA,KAAM;;;;wEAAA;;GACP;EDCH,AAAA,YAEC;;GAAA;;;;;;;;;;;;;;;;ICPC;qCAAA;;;;;;;;;;;0GAA8B;KAAA;;;;;;;;;;"
+}

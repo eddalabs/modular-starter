@@ -1,6 +1,6 @@
 import { Loading } from "@/components/loading";
 import { useEffect, useState } from "react";
-import { RefreshCw, PlusCircle, Hash, Activity, Lock, MapPin, Copy, Check, Shield, Pencil, Send, Clock, CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
+import { RefreshCw, Hash, Activity, Lock, MapPin, Shield, Pencil, Send, Clock, CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useContractSubscription } from "@/modules/midnight/counter-sdk/hooks/use-contract-subscription";
@@ -22,15 +22,11 @@ function getStageIndex(stage: TransactionStage): number {
 }
 
 export const Counter = () => {
-  const { deployedContractAPI, derivedState, onDeploy, providers } =
+  const { deployedContractAPI, derivedState, providers } =
     useContractSubscription();
   const { progress, setStage, setStageFromFlowMessage, startTracking, reset: resetProgress } =
     useTransactionProgress();
-  const [deployedAddress, setDeployedAddress] = useState<string | undefined>(
-    undefined
-  );
   const [appLoading, setAppLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
   const [txError, setTxError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,19 +38,6 @@ export const Counter = () => {
   useEffect(() => {
     setStageFromFlowMessage(providers?.flowMessage);
   }, [providers?.flowMessage, setStageFromFlowMessage]);
-
-  const deployNew = async () => {
-    const { address } = await onDeploy();
-    setDeployedAddress(address);
-  };
-
-  const copyAddress = async () => {
-    if (deployedAddress) {
-      await navigator.clipboard.writeText(deployedAddress);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   const increment = async () => {
     if (!deployedContractAPI || derivedState?.round === undefined) return;
@@ -89,7 +72,7 @@ export const Counter = () => {
     },
     {
       label: 'Contract Address',
-      value: deployedContractAPI?.deployedContractAddress || 'Not deployed',
+      value: deployedContractAPI?.deployedContractAddress || 'Not connected',
       icon: MapPin,
       mono: true,
       truncate: true,
@@ -105,7 +88,7 @@ export const Counter = () => {
             Counter Contract
           </h1>
           <p className="text-muted-foreground">
-            Deploy and interact with a privacy-preserving smart contract
+            Interact with the deployed privacy-preserving counter contract
           </p>
         </div>
 
@@ -114,15 +97,11 @@ export const Counter = () => {
           <CardHeader>
             <CardTitle className="text-base">Actions</CardTitle>
             <CardDescription>
-              Deploy a new counter contract or increment the existing one
+              Increment the deployed counter contract
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button onClick={deployNew} className="gap-2">
-                <PlusCircle className="h-4 w-4" />
-                Deploy New Contract
-              </Button>
               <Button
                 onClick={increment}
                 disabled={!deployedContractAPI || progress.isActive}
@@ -133,24 +112,6 @@ export const Counter = () => {
                 Increment Counter
               </Button>
             </div>
-
-            {deployedAddress && (
-              <div className="mt-4 p-3 bg-muted/50 rounded-lg border border-border/60">
-                <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs font-medium text-muted-foreground">Deployed to</p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-xs gap-1"
-                    onClick={copyAddress}
-                  >
-                    {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                    {copied ? 'Copied!' : 'Copy'}
-                  </Button>
-                </div>
-                <p className="text-xs font-mono break-all text-foreground select-all">{deployedAddress}</p>
-              </div>
-            )}
 
             {txError && (
               <div className="mt-4 flex items-start gap-3 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">

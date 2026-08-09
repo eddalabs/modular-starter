@@ -1,0 +1,17 @@
+{
+  "network": "undeployed",
+  "contractAddress": "972616079cb06bd1c07338b659f34f92efff1ce3a71c1072be20a435813c4ab3",
+  "contractName": "counter",
+  "deployedAt": "2026-08-09T12:10:26.326Z",
+  "endpoints": {
+    "node": "http://127.0.0.1:9944",
+    "indexer": "http://127.0.0.1:8088/api/v4/graphql",
+    "indexerWS": "ws://127.0.0.1:8088/api/v4/graphql/ws",
+    "proofServer": "http://127.0.0.1:6300"
+  },
+  "funding": {
+    "address": "mn_addr_undeployed1wfcukk8k9490pln2kv3vpj9z89ncnkkkwcf5vnqfvwxg7c6tz3jqa2u0ug",
+    "amount": "1000",
+    "txHash": "0087414acbcf4542641f1e50c4e64ae9ba4791a46f5bd78ef34aa951d89b8f48db"
+  }
+}

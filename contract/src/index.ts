@@ -1,2 +1,2 @@
-export * as Counter from "./managed/counter/contract/index.js";
+export * as Counter from "./managed/modular/contract/index.js";
 export * from "./witnesses";

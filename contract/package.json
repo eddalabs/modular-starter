@@ -17,10 +17,10 @@
   },
   "dependencies": {},
   "scripts": {
-    "compact": "compact compile +0.31.0 src/counter.compact src/managed/counter",
+    "compact": "compact compile +0.31.0 src/modular.compact src/managed/modular",
     "test": "vitest run",
     "test:compile": "pnpm compact && vitest run",
-    "build": "rm -rf dist && tsc --project tsconfig.build.json && cp -Rf ./src/managed ./dist/managed && cp ./src/counter.compact ./dist",
+    "build": "rm -rf dist && tsc --project tsconfig.build.json && cp -Rf ./src/managed ./dist/managed && cp ./src/modular.compact ./dist && cp -R ./src/modules ./dist",
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "toolkit-version": "bash src/toolkit/version.sh"  

@@ -1,4 +1,4 @@
-import { CombinedTokenTransfer, MidnightBech32m, UnshieldedAddress } from '@midnight-ntwrk/wallet-sdk';
+import { CombinedTokenTransfer, MidnightBech32m, UnshieldedAddress } from '@midnightntwrk/wallet-sdk';
 import { networkId } from '@midnight-ntwrk/midnight-js';
 import * as api from '../../api';
 import * as ledger from '@midnight-ntwrk/ledger-v8';

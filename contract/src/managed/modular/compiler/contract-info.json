@@ -22,7 +22,7 @@
   ],
   "ledger": [
     {
-      "name": "round",
+      "name": "_round",
       "index": 0,
       "exported": true,
       "storage": "Counter"

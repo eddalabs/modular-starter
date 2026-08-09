@@ -38,7 +38,7 @@ Create `.env` from [`.env_template`](./.env_template):
 
 | Variable | Description |
 |---|---|
-| `VITE_CONTRACT_ADDRESS` | Address of the deployed Counter contract to connect to. Leave empty to deploy a fresh one from the UI. |
+| `VITE_CONTRACT_ADDRESS` | Address of the deployed Counter contract to join (required — the app is join-only). Copy it from `node/deployments/<network>.json` after running `pnpm deploy-standalone`. |
 
 ## Project layout
 

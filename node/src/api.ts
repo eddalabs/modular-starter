@@ -5,7 +5,7 @@ import * as bip39 from '@scure/bip39';
 import { wordlist as english } from '@scure/bip39/wordlists/english.js';
 import {
   CounterCircuits,
-  type CounterPrivateStateId,
+  CounterPrivateStateId,
   type CounterProviders,
   type DeployedCounterContract,
 } from './common-types';
@@ -29,7 +29,7 @@ import {
   ShieldedAddress,
   ShieldedCoinPublicKey,
   ShieldedEncryptionPublicKey,
-} from '@midnight-ntwrk/wallet-sdk';
+} from '@midnightntwrk/wallet-sdk';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
 import { type ContractAddress } from '@midnight-ntwrk/compact-runtime';
 import { contracts, utils, networkId, types } from '@midnight-ntwrk/midnight-js';
@@ -48,7 +48,7 @@ export function setLogger(_logger: Logger) {
 }
 
 // Pre-compile the counter contract with ZK circuit assets
-const counterCompiledContract = CompiledContract.make('counter', Counter.Contract).pipe(
+const counterCompiledContract = CompiledContract.make('modular', Counter.Contract).pipe(
   CompiledContract.withVacantWitnesses,
   CompiledContract.withCompiledFileAssets(contractConfig.zkConfigPath),
 );
@@ -83,7 +83,7 @@ export const getCounterLedgerState = async (
   logger.info('Checking contract ledger state...');
   const state = await providers.publicDataProvider
     .queryContractState(contractAddress)
-    .then((contractState: any) => (contractState != null ? Counter.ledger(contractState.data).round : null));
+    .then((contractState: any) => (contractState != null ? Counter.ledger(contractState.data).Counter__round : null));
   logger.info(`Ledger state: ${state}`);
   return state;
 };
@@ -95,7 +95,7 @@ export const joinContract = async (
   const counterContract = await contracts.findDeployedContract(providers, {
     contractAddress,
     compiledContract: counterCompiledContract,
-    privateStateId: 'counterPrivateState',
+    privateStateId: CounterPrivateStateId,
     initialPrivateState: { privateCounter: 0 },
   });
   logger.info(`Joined contract at address: ${counterContract.deployTxData.public.contractAddress}`);
@@ -109,7 +109,7 @@ export const deploy = async (
   logger.info('Deploying counter contract...');
   const counterContract = await contracts.deployContract(providers, {
     compiledContract: counterCompiledContract,
-    privateStateId: 'counterPrivateState',
+    privateStateId: CounterPrivateStateId,
     initialPrivateState: privateState,
     args: [],
   });
@@ -487,10 +487,14 @@ ${DIV}
 
   Unshielded Address (send tNight here):
   ${unshieldedKeystore.getBech32Address()}
-
-  Fund your wallet with tNight from the Preprod faucet:
-  https://faucet.preprod.midnight.network/
-${DIV}
+${
+  networkId_ === 'preview' || networkId_ === 'preprod'
+    ? `
+  Fund your wallet with tNight from the ${networkId_} faucet:
+  https://faucet.${networkId_}.midnight.network/
+`
+    : ''
+}${DIV}
 `);
 
   // Wait for the wallet to sync with the network
@@ -613,4 +617,23 @@ export const closeWallet = async (walletContext: WalletContext): Promise<void> =
   } catch (e) {
     logger.error(`Error closing wallet: ${e}`);
   }
+};
+
+export const waitForProofServer = async (config: Config, timeoutMs = 180_000): Promise<void> => {
+  const versionUrl = new URL('/version', config.proofServer).toString();
+  const deadline = Date.now() + timeoutMs;
+  await withStatus('Waiting for proof server', async () => {
+    for (;;) {
+      try {
+        const res = await fetch(versionUrl);
+        if (res.ok) return;
+      } catch {
+        // not listening yet
+      }
+      if (Date.now() >= deadline) {
+        throw new Error(`Proof server not ready at ${config.proofServer} after ${Math.round(timeoutMs / 1000)}s`);
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  });
 };
