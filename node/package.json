@@ -15,25 +15,22 @@
       "default": "./dist/index.js"
     }
   },
-  "scripts": {      
-    "test-undeployed": "vitest run counter.test.ts",  
+  "scripts": {
+    "test-undeployed": "vitest run counter.test.ts",
     "test-preview": "RUN_ENV_TESTS=true TEST_ENV=preview vitest run counter.test.ts",
     "test-preprod": "RUN_ENV_TESTS=true TEST_ENV=preprod vitest run counter.test.ts",
-    "tui-undeployed": "tsx src/tui_standalone.ts",
-    "tui-preview": "tsx src/tui_preview.ts",
-    "tui-preprod": "tsx src/tui_preprod.ts",
-    "setup-undeployed": "tsx src/setup/standalone.ts", 
-    "ps-all": "docker compose -f proof-server.yml up",                
+    "setup-undeployed": "tsx src/setup/standalone.ts",
+    "ps-all": "docker compose -f proof-server.yml up",
     "build": "rm -rf dist && tsc --project tsconfig.build.json",
     "lint": "eslint src",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "private-provider-testing": "vitest run src/test/private-provider.test.ts",
-    "public-provider-testing": "vitest run src/test/public-provider.test.ts",
-    "zk-provider-testing": "vitest run src/test/zk-provider.test.ts",
-    "indexer-client-testing": "vitest run src/test/indexer-client.test.ts",
-    "wallet-testing": "vitest run src/test/wallet.test.ts"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": {    
-    "@eddalabs/contract": "workspace:*"    
+  "dependencies": {
+    "@eddalabs/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "long": "^5.3.2",
+    "protobufjs": "^8.7.2",
+    "tsx": "^4.23.11"
   }
 }
