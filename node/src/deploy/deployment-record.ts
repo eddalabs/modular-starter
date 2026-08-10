@@ -19,6 +19,14 @@ export interface DeploymentRecord {
     txHash?: string;
     error?: string;
   };
+  tokenFunding?: {
+    address: string;
+    amount: string;
+    color: string;
+    mintTxHash?: string;
+    transferTxHash?: string;
+    error?: string;
+  };
 }
 
 const recordPath = (network: string): string => path.resolve(currentDir, '..', 'deployments', `${network}.json`);

@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Hash, Activity, Lock, MapPin, Shield, Pencil, Send, Clock, CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { useContractSubscription } from "@/modules/midnight/counter-sdk/hooks/use-contract-subscription";
-import { useTransactionProgress, type TransactionStage } from "@/modules/midnight/counter-sdk/hooks/use-transaction-progress";
+import { useContractSubscription } from "@/modules/midnight/modular-sdk/hooks/use-contract-subscription";
+import { useTransactionProgress, type TransactionStage } from "@/modules/midnight/modular-sdk/hooks/use-transaction-progress";
 
 const stageConfig: { stage: TransactionStage; icon: typeof Shield; label: string }[] = [
   { stage: "proving", icon: Shield, label: "Prove" },
@@ -85,10 +85,10 @@ export const Counter = () => {
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
-            Counter Contract
+            Counter
           </h1>
           <p className="text-muted-foreground">
-            Interact with the deployed privacy-preserving counter contract
+            Interact with the counter module of the deployed modular contract
           </p>
         </div>
 

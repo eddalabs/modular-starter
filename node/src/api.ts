@@ -4,13 +4,18 @@ import { WebSocket } from 'ws';
 import * as bip39 from '@scure/bip39';
 import { wordlist as english } from '@scure/bip39/wordlists/english.js';
 import {
-  CounterCircuits,
-  CounterPrivateStateId,
-  type CounterProviders,
-  type DeployedCounterContract,
+  ModularCircuits,
+  ModularPrivateStateId,
+  type ModularProviders,
+  type DeployedModularContract,
+  type CoinKey,
+  type EncodedCoinInfo,
+  type MaybeCoinInfo,
+  type TokenCoinRecord,
+  type TokenState,
 } from './common-types';
 import { type Config, contractConfig } from './config';
-import { Counter, type CounterPrivateState } from '@eddalabs/contract';
+import { Modular, type ModularPrivateState, DEPLOY_ARGS, TOKEN_DOMAIN } from '@eddalabs/contract';
 import * as ledger from '@midnight-ntwrk/ledger-v8';
 import {
   createKeystore,
@@ -48,7 +53,7 @@ export function setLogger(_logger: Logger) {
 }
 
 // Pre-compile the counter contract with ZK circuit assets
-const counterCompiledContract = CompiledContract.make('modular', Counter.Contract).pipe(
+const modularCompiledContract = CompiledContract.make('modular', Modular.Contract).pipe(
   CompiledContract.withVacantWitnesses,
   CompiledContract.withCompiledFileAssets(contractConfig.zkConfigPath),
 );
@@ -76,59 +81,174 @@ export const mnemonicToSeed = async (mnemonic: string): Promise<string> => {
 };
 
 export const getCounterLedgerState = async (
-  providers: CounterProviders,
+  providers: ModularProviders,
   contractAddress: ContractAddress,
 ): Promise<bigint | null> => {
   utils.assertIsContractAddress(contractAddress);
   logger.info('Checking contract ledger state...');
   const state = await providers.publicDataProvider
     .queryContractState(contractAddress)
-    .then((contractState: any) => (contractState != null ? Counter.ledger(contractState.data).Counter__round : null));
+    .then((contractState: any) => (contractState != null ? Modular.ledger(contractState.data).Counter__round : null));
   logger.info(`Ledger state: ${state}`);
   return state;
 };
 
 export const joinContract = async (
-  providers: CounterProviders,
+  providers: ModularProviders,
   contractAddress: string,
-): Promise<DeployedCounterContract> => {
-  const counterContract = await contracts.findDeployedContract(providers, {
+): Promise<DeployedModularContract> => {
+  const modularContract = await contracts.findDeployedContract(providers, {
     contractAddress,
-    compiledContract: counterCompiledContract,
-    privateStateId: CounterPrivateStateId,
+    compiledContract: modularCompiledContract,
+    privateStateId: ModularPrivateStateId,
     initialPrivateState: { privateCounter: 0 },
   });
-  logger.info(`Joined contract at address: ${counterContract.deployTxData.public.contractAddress}`);
-  return counterContract as DeployedCounterContract;
+  logger.info(`Joined contract at address: ${modularContract.deployTxData.public.contractAddress}`);
+  return modularContract as DeployedModularContract;
 };
 
 export const deploy = async (
-  providers: CounterProviders,
-  privateState: CounterPrivateState,
-): Promise<DeployedCounterContract> => {
+  providers: ModularProviders,
+  privateState: ModularPrivateState,
+): Promise<DeployedModularContract> => {
   logger.info('Deploying counter contract...');
-  const counterContract = await contracts.deployContract(providers, {
-    compiledContract: counterCompiledContract,
-    privateStateId: CounterPrivateStateId,
+  const modularContract = await contracts.deployContract(providers, {
+    compiledContract: modularCompiledContract,
+    privateStateId: ModularPrivateStateId,
     initialPrivateState: privateState,
-    args: [],
+    args: [...DEPLOY_ARGS],
   });
-  logger.info(`Deployed contract at address: ${counterContract.deployTxData.public.contractAddress}`);
-  return counterContract as unknown as DeployedCounterContract;
+  logger.info(`Deployed contract at address: ${modularContract.deployTxData.public.contractAddress}`);
+  return modularContract as unknown as DeployedModularContract;
 };
 
-export const increment = async (counterContract: DeployedCounterContract): Promise<types.FinalizedTxData> => {
+export const increment = async (modularContract: DeployedModularContract): Promise<types.FinalizedTxData> => {
   logger.info('Incrementing...');
-  const finalizedTxData = await counterContract.callTx.increment();
+  const finalizedTxData = await modularContract.callTx.increment();
 
   return finalizedTxData.public;
 };
 
+///////////////////////////////////////////////////////////////////////////////
+// SHIELDED TOKEN (EDDA)
+///////////////////////////////////////////////////////////////////////////////
+
+/** Reads the token metadata from the contract's public ledger state. */
+export const getTokenState = async (
+  providers: ModularProviders,
+  contractAddress: ContractAddress,
+): Promise<TokenState | null> => {
+  utils.assertIsContractAddress(contractAddress);
+  const contractState = await providers.publicDataProvider.queryContractState(contractAddress);
+  if (contractState == null) return null;
+  const state = Modular.ledger(contractState.data);
+  return {
+    name: state.ShieldedToken__name,
+    symbol: state.ShieldedToken__symbol,
+    decimals: state.ShieldedToken__decimals,
+    domain: state.ShieldedToken__domain,
+  };
+};
+
+/**
+ * The token's color, derived off-chain: tokenType(domain, contractAddress).
+ * Execution-verified against the tokenColor circuit in the contract test suite.
+ */
+export const getTokenColor = (contractAddress: ContractAddress): string =>
+  ledger.rawTokenType(TOKEN_DOMAIN, contractAddress);
+
+export const coinToRecord = (coin: EncodedCoinInfo): TokenCoinRecord => ({
+  nonceHex: Buffer.from(coin.nonce).toString('hex'),
+  colorHex: Buffer.from(coin.color).toString('hex'),
+  value: coin.value.toString(),
+});
+
+const coinKey = (coinPublicKeyHex: string): CoinKey => ({
+  bytes: Buffer.from(coinPublicKeyHex, 'hex'),
+});
+
+/**
+ * Mints `amount` EDDA to `recipientCoinPublicKeyHex` with a fresh random nonce.
+ * The returned coin info is the recipient's only copy — deliver it out of band.
+ */
+export const mint = async (
+  modularContract: DeployedModularContract,
+  recipientCoinPublicKeyHex: string,
+  amount: bigint,
+): Promise<{ tx: types.FinalizedTxData; coin: EncodedCoinInfo }> => {
+  const nonce = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  logger.info(`Minting ${amount} tokens...`);
+  const finalizedTxData = await modularContract.callTx.mint(
+    coinKey(recipientCoinPublicKeyHex),
+    amount,
+    nonce,
+  );
+  logger.info(`Mint tx ${finalizedTxData.public.txHash} in block ${finalizedTxData.public.blockHeight}`);
+  return { tx: finalizedTxData.public, coin: finalizedTxData.private.result };
+};
+
+/**
+ * Burns `amount` EDDA. The coin is paid into the transaction by the caller's
+ * wallet during balancing; change (if any) is routed back to `refundToCoinPublicKeyHex`.
+ */
+export const burn = async (
+  modularContract: DeployedModularContract,
+  contractAddress: ContractAddress,
+  amount: bigint,
+  refundToCoinPublicKeyHex: string,
+  coinOverride?: EncodedCoinInfo,
+): Promise<{ tx: types.FinalizedTxData; change: MaybeCoinInfo }> => {
+  const coin: EncodedCoinInfo = coinOverride ?? {
+    nonce: globalThis.crypto.getRandomValues(new Uint8Array(32)),
+    color: Buffer.from(getTokenColor(contractAddress), 'hex'),
+    value: amount,
+  };
+  logger.info(`Burning ${amount} tokens...`);
+  const finalizedTxData = await modularContract.callTx.burn(
+    coin,
+    amount,
+    coinKey(refundToCoinPublicKeyHex),
+  );
+  logger.info(`Burn tx ${finalizedTxData.public.txHash} in block ${finalizedTxData.public.blockHeight}`);
+  return { tx: finalizedTxData.public, change: finalizedTxData.private.result };
+};
+
+/** The wallet's synced shielded balance for a token color (raw hex). */
+export const getShieldedTokenBalance = async (
+  walletContext: WalletContext,
+  colorRawHex: string,
+): Promise<bigint> => {
+  const state = await Rx.firstValueFrom(
+    walletContext.wallet.state().pipe(Rx.filter((s) => s.isSynced)),
+  );
+  return state.shielded?.balances[colorRawHex] ?? 0n;
+};
+
+/** Polls the wallet until the shielded balance for `colorRawHex` is at least `minimum`. */
+export const waitForShieldedTokenBalance = (
+  walletContext: WalletContext,
+  colorRawHex: string,
+  minimum: bigint,
+  timeoutMs = 90_000,
+): Promise<bigint> =>
+  Rx.firstValueFrom(
+    walletContext.wallet.state().pipe(
+      Rx.throttleTime(3_000),
+      Rx.tap((state) => {
+        const balance = state.shielded?.balances[colorRawHex] ?? 0n;
+        logger.info(`Waiting for token balance >= ${minimum}. Synced: ${state.isSynced}, balance: ${balance}`);
+      }),
+      Rx.map((state) => state.shielded?.balances[colorRawHex] ?? 0n),
+      Rx.filter((balance) => balance >= minimum),
+      Rx.timeout({ first: timeoutMs }),
+    ),
+  );
+
 export const displayCounterValue = async (
-  providers: CounterProviders,
-  counterContract: DeployedCounterContract,
+  providers: ModularProviders,
+  modularContract: DeployedModularContract,
 ): Promise<{ counterValue: bigint | null; contractAddress: string }> => {
-  const contractAddress = counterContract.deployTxData.public.contractAddress;
+  const contractAddress = modularContract.deployTxData.public.contractAddress;
   const counterValue = await getCounterLedgerState(providers, contractAddress);
   if (counterValue === null) {
     logger.info(`There is no counter contract deployed at ${contractAddress}.`);
@@ -522,13 +642,13 @@ export const buildFreshWallet = async (config: Config): Promise<WalletContext> =
 export const configureProviders = async (
   walletContext: WalletContext,
   config: Config,
-): Promise<CounterProviders> => {
+): Promise<ModularProviders> => {
   const walletAndMidnightProvider = await createWalletAndMidnightProvider(walletContext);
-  const zkConfigProvider = new NodeZkConfigProvider<CounterCircuits>(contractConfig.zkConfigPath);
+  const zkConfigProvider = new NodeZkConfigProvider<ModularCircuits>(contractConfig.zkConfigPath);
   return {
     //AES-256-GCM + PBKDF2
     // WalletProvider for encryption uses Encryption Public Key (EPK)
-    privateStateProvider: levelPrivateStateProvider<typeof CounterPrivateStateId>({
+    privateStateProvider: levelPrivateStateProvider<typeof ModularPrivateStateId>({
       privateStateStoreName: contractConfig.privateStateStoreName,
       signingKeyStoreName: 'signing-keys',
       midnightDbName: 'midnight-level-db',

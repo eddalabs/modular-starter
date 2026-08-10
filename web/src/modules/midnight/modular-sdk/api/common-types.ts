@@ -13,17 +13,18 @@ export type ModularContract = Modular.Contract<ModularPrivateState>;
 export type DeployedModularContract = contracts.FoundContract<ModularContract>;
 
 // Encoded Compact types as emitted in the generated contract .d.ts.
-export type EitherRecipient = {
-  is_left: boolean;
-  left: { bytes: Uint8Array };
-  right: { bytes: Uint8Array };
-};
+export type CoinKey = { bytes: Uint8Array };
 export type EncodedCoinInfo = { nonce: Uint8Array; color: Uint8Array; value: bigint };
 
 // Local record of a coin this browser minted. The coin info returned by mint
 // is the recipient's ONLY copy — wallets cannot discover contract-minted coins
 // by scanning the chain (the submitting wallet is the verified exception), so
 // we keep a copy in localStorage as the out-of-band record.
+//
+// Privacy trade-off: the nonce is stored in plaintext. It grants no spending
+// authority, but anyone who reads it (XSS, malicious extension) can reconstruct
+// the coin commitment and de-anonymize the mint's recipient. Starter
+// simplification — encrypt at rest before real use.
 export type MintedCoin = {
   nonceHex: string;
   colorHex: string;

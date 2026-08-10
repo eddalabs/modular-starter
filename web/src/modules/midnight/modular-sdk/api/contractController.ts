@@ -8,7 +8,7 @@ import {
   emptyState,
   UserAction,
   type DerivedState,
-  type EitherRecipient,
+  type CoinKey,
   type EncodedCoinInfo,
   type MintedCoin,
 } from './common-types';
@@ -197,13 +197,9 @@ export class ContractController implements ContractControllerInterface {
     }
   }
 
-  private ownRecipient(): EitherRecipient {
+  private ownRecipient(): CoinKey {
     const coinPublicKey = this.providers.walletProvider.getCoinPublicKey();
-    return {
-      is_left: true,
-      left: { bytes: fromHex(coinPublicKey as unknown as string) },
-      right: { bytes: new Uint8Array(32) },
-    };
+    return { bytes: fromHex(coinPublicKey as unknown as string) };
   }
 
   private mintedCoinsKey(): string {

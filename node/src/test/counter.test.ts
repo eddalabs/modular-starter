@@ -1,6 +1,6 @@
 import path from 'path';
 import * as api from '../api';
-import { type CounterProviders } from '../common-types';
+import { type ModularProviders } from '../common-types';
 import { currentDir } from '../config';
 import { createLogger } from '../logger';
 import { TestEnvironment } from './simulators/simulator';
@@ -22,7 +22,7 @@ const logger = await createLogger(logDir);
 describe('API', () => {
   let testEnvironment: TestEnvironment;
   let wallet: api.WalletContext;
-  let providers: CounterProviders;
+  let providers: ModularProviders;
 
   beforeAll(
     async () => {
@@ -41,14 +41,14 @@ describe('API', () => {
   });
 
   it('should deploy the contract and increment the counter [@slow]', async () => {
-    const counterContractDeployed = await api.deploy(providers, { privateCounter: 0 });
-    expect(counterContractDeployed).not.toBeNull();
+    const modularContractDeployed = await api.deploy(providers, { privateCounter: 0 });
+    expect(modularContractDeployed).not.toBeNull();
 
-    const counter = await api.displayCounterValue(providers, counterContractDeployed);
+    const counter = await api.displayCounterValue(providers, modularContractDeployed);
     expect(counter.counterValue).toEqual(BigInt(0));
 
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    const response = await api.increment(counterContractDeployed);
+    const response = await api.increment(modularContractDeployed);
 
     const state = await Rx.firstValueFrom(wallet.wallet.state().pipe(Rx.filter((s) => s.isSynced)));
     logger.info({
@@ -67,7 +67,7 @@ describe('API', () => {
     expect(response.txHash).toMatch(/[0-9a-f]{64}/);
     expect(response.blockHeight).toBeGreaterThan(BigInt(0));
 
-    const counterAfter = await api.displayCounterValue(providers, counterContractDeployed);
+    const counterAfter = await api.displayCounterValue(providers, modularContractDeployed);
     expect(counterAfter.counterValue).toEqual(BigInt(1));
     expect(counterAfter.contractAddress).toEqual(counter.contractAddress);
   });

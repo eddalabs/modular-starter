@@ -3,7 +3,7 @@ import { stdin as input, stdout as output } from 'node:process';
 import { createInterface, type Interface } from 'node:readline/promises';
 import { type Logger } from 'pino';
 import { type StartedDockerComposeEnvironment, type DockerComposeEnvironment } from 'testcontainers';
-import { type CounterProviders, type DeployedCounterContract } from './common-types';
+import { type ModularProviders, type DeployedModularContract } from './common-types';
 import { type Config, UndeployedConfig } from './config';
 import * as api from './api';
 
@@ -20,7 +20,7 @@ const GENESIS_MINT_WALLET_SEED = '0000000000000000000000000000000000000000000000
 const BANNER = `
 ╔══════════════════════════════════════════════════════════════╗
 ║                                                              ║
-║              Midnight Counter Example                        ║
+║              Midnight Modular Example                        ║
 ║              ─────────────────────                           ║
 ║              A privacy-preserving smart contract demo        ║
 ║                                                              ║
@@ -58,7 +58,7 @@ ${'─'.repeat(62)}
 /** Build the counter actions menu, showing current DUST balance in the header. */
 const counterMenu = (dustBalance: string) => `
 ${DIVIDER}
-  Counter Actions${dustBalance ? `                     DUST: ${dustBalance}` : ''}
+  Modular Actions${dustBalance ? `                     DUST: ${dustBalance}` : ''}
 ${DIVIDER}
   [1] Increment counter
   [2] Display current counter value
@@ -133,7 +133,7 @@ const getDustLabel = async (wallet: api.WalletContext['wallet']): Promise<string
 };
 
 /** Prompt for a contract address and join an existing deployed contract. */
-const joinContract = async (providers: CounterProviders, rli: Interface): Promise<DeployedCounterContract> => {
+const joinContract = async (providers: ModularProviders, rli: Interface): Promise<DeployedModularContract> => {
   const contractAddress = await rli.question('Enter the contract address (hex): ');
   return await api.joinContract(providers, contractAddress);
 };
@@ -155,10 +155,10 @@ const startDustMonitor = async (wallet: api.WalletContext['wallet'], rli: Interf
  * Errors during deploy/join are caught and displayed — the user stays in the menu.
  */
 const deployOrJoin = async (
-  providers: CounterProviders,
+  providers: ModularProviders,
   walletCtx: api.WalletContext,
   rli: Interface,
-): Promise<DeployedCounterContract | null> => {
+): Promise<DeployedModularContract | null> => {
   while (true) {
     const dustLabel = await getDustLabel(walletCtx.wallet);
     const choice = await rli.question(contractMenu(dustLabel));
@@ -216,9 +216,9 @@ const deployOrJoin = async (
  * Main interaction loop. Once a contract is deployed/joined, the user
  * can increment the counter or query its current value.
  */
-const mainLoop = async (providers: CounterProviders, walletCtx: api.WalletContext, rli: Interface): Promise<void> => {
-  const counterContract = await deployOrJoin(providers, walletCtx, rli);
-  if (counterContract === null) {
+const mainLoop = async (providers: ModularProviders, walletCtx: api.WalletContext, rli: Interface): Promise<void> => {
+  const modularContract = await deployOrJoin(providers, walletCtx, rli);
+  if (modularContract === null) {
     return;
   }
 
@@ -228,14 +228,14 @@ const mainLoop = async (providers: CounterProviders, walletCtx: api.WalletContex
     switch (choice.trim()) {
       case '1':
         try {
-          await api.withStatus('Incrementing counter', () => api.increment(counterContract));
+          await api.withStatus('Incrementing counter', () => api.increment(modularContract));
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           console.log(`  ✗ Increment failed: ${msg}\n`);
         }
         break;
       case '2':
-        await api.displayCounterValue(providers, counterContract);
+        await api.displayCounterValue(providers, modularContract);
         break;
       case '3':
         return;
@@ -284,10 +284,10 @@ export const run = async (config: Config, _logger: Logger, dockerEnv?: DockerCom
 
       // In standalone mode, remap ports to the dynamically assigned container ports
       if (config instanceof UndeployedConfig) {
-        config.indexer = mapContainerPort(env, config.indexer, 'counter-indexer');
-        config.indexerWS = mapContainerPort(env, config.indexerWS, 'counter-indexer');
-        config.node = mapContainerPort(env, config.node, 'counter-node');
-        config.proofServer = mapContainerPort(env, config.proofServer, 'counter-proof-server');
+        config.indexer = mapContainerPort(env, config.indexer, 'modular-indexer');
+        config.indexerWS = mapContainerPort(env, config.indexerWS, 'modular-indexer');
+        config.node = mapContainerPort(env, config.node, 'modular-node');
+        config.proofServer = mapContainerPort(env, config.proofServer, 'modular-proof-server');
       }
     }
 

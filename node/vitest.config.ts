@@ -25,6 +25,8 @@ export default defineConfig({
     },
     globals: true,
     environment: 'node',
+    // Test files share the standalone.yml docker services — never in parallel.
+    fileParallelism: false,
     include: ['**/*.test.ts'],
     exclude: ['node_modules'],
     root: '.',

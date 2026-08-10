@@ -1,4 +1,4 @@
-import { CounterSimulator, logger } from "./simulators/simulator.js";
+import { ModularSimulator, logger } from "./simulators/simulator.js";
 import { describe, it, expect } from "vitest";
 import * as utils from "./utils/utils";
 import { CoinPublicKey } from "@midnight-ntwrk/compact-runtime";
@@ -12,7 +12,7 @@ export const player1 = utils.toHexPadded("player1");
 export const player2 = utils.toHexPadded("player2");
 
 function createSimulator() {
-  const simulator = CounterSimulator.deployContract(key1);
+  const simulator = ModularSimulator.deployContract(key1);
   simulator.createPrivateState("p2", key2);
   return simulator;
 }

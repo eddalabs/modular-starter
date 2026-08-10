@@ -1,6 +1,6 @@
 services:
   proof-server:
-    container_name: 'counter-proof-server'
+    container_name: 'modular-proof-server'
     image: "midnightntwrk/proof-server:8.0.3"
     command: ["midnight-proof-server -v"]
     ports:
@@ -11,7 +11,7 @@ services:
     # Readiness is checked from the host by api.waitForProofServer (deploy
     # scripts) and by log-based wait strategies (testcontainers).
   indexer:
-    container_name: 'counter-indexer'
+    container_name: 'modular-indexer'
     image: 'midnightntwrk/indexer-standalone:4.0.1'
     ports:
       - '8088:8088'
@@ -34,7 +34,7 @@ services:
         condition: service_started
   node:
     image: 'midnightntwrk/midnight-node:0.22.2'
-    container_name: 'counter-node'
+    container_name: 'modular-node'
     ports:
       - "9944:9944"
     healthcheck:
