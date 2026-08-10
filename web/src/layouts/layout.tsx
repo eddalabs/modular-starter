@@ -60,7 +60,7 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
 
           <div className="flex items-center gap-2">
             <a
-              href="https://github.com/eddalabs/midnight-starter-template"
+              href="https://github.com/eddalabs/modular-starter"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub repository"

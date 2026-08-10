@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Wallet, Hash, ArrowRight, Shield, Zap, Lock } from 'lucide-react';
+import { Wallet, Hash, Coins, ArrowRight, Shield, Zap, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function Home() {
@@ -15,12 +15,20 @@ export function Home() {
       iconColor: 'text-violet-500',
     },
     {
-      title: 'Counter Contract',
+      title: 'Counter Module',
       description: 'Interact with a deployed privacy-preserving smart contract. Experience zero-knowledge proofs in action.',
       icon: Hash,
       path: '/counter' as const,
       accent: 'from-blue-500/10 to-blue-500/5',
       iconColor: 'text-blue-500',
+    },
+    {
+      title: 'Shielded Tokens',
+      description: 'Mint and burn EDDA, a native shielded token issued by the same modular contract. Private balances, powered by Zswap.',
+      icon: Coins,
+      path: '/tokens' as const,
+      accent: 'from-emerald-500/10 to-emerald-500/5',
+      iconColor: 'text-emerald-500',
     },
   ];
 
@@ -69,7 +77,7 @@ export function Home() {
           <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-6">
             Explore
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {implementations.map((item) => {
               const Icon = item.icon;
               return (

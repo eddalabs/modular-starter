@@ -147,7 +147,10 @@ export function WalletUI() {
                     <p className="text-xs font-medium text-muted-foreground mb-1">Dust Balance</p>
                     <p className="text-xl font-semibold tabular-nums">
                       {dustBalance?.balance
-                        ? Math.floor(Number(dustBalance.balance) / 1000000000000000).toLocaleString()
+                        ? (Number(dustBalance.balance) / 1000000000000000).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })
                         : "--"}
                     </p>
                   </div>
@@ -155,7 +158,10 @@ export function WalletUI() {
                     <p className="text-xs font-medium text-muted-foreground mb-1">Dust Cap</p>
                     <p className="text-xl font-semibold tabular-nums">
                       {dustBalance?.cap
-                        ? Math.floor(Number(dustBalance.cap) / 1000000000000000).toLocaleString()
+                        ? (Number(dustBalance.cap) / 1000000000000000).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })
                         : "--"}
                     </p>
                   </div>

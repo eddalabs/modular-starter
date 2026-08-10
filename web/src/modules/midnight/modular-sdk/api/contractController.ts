@@ -13,6 +13,7 @@ import {
   type MintedCoin,
 } from './common-types';
 import { Modular, ModularPrivateState, createPrivateState, TOKEN_DOMAIN } from '@eddalabs/contract';
+import { coinPublicKeyToHex } from '@/lib/coin-public-key';
 import { contracts, types } from '@midnight-ntwrk/midnight-js';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
 
@@ -206,8 +207,14 @@ export class ContractController implements ContractControllerInterface {
   }
 
   private ownRecipient(): CoinKey {
+    // The wallet provider hands back the dapp-connector's Bech32m-encoded coin
+    // public key; the circuit needs the raw 32 bytes.
     const coinPublicKey = this.providers.walletProvider.getCoinPublicKey();
-    return { bytes: fromHex(coinPublicKey as unknown as string) };
+    const hex = coinPublicKeyToHex(coinPublicKey as unknown as string);
+    if (!hex) {
+      throw new Error('Could not read your wallet coin public key — reconnect your wallet and try again.');
+    }
+    return { bytes: fromHex(hex) };
   }
 
   private mintedCoinsKey(): string {
