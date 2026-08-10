@@ -8,6 +8,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link2, Server, Wifi, WifiOff, Wallet, RefreshCw, ExternalLink } from "lucide-react";
 import { useWallet } from "@/modules/midnight/wallet-widget/hooks/useWallet";
+import { useContractSubscription } from "@/modules/midnight/modular-sdk/hooks/use-contract-subscription";
+import { EmbeddedWalletCard } from "@/modules/midnight/embedded-wallet/ui/embedded-wallet-card";
+import { EMBEDDED_WALLET_KEY } from "@/modules/midnight/embedded-wallet";
+
+/** Formats a base-unit amount as a decimal token string. */
+function formatUnits(amount: bigint, decimals: bigint): string {
+  const d = 10n ** decimals;
+  const whole = amount / d;
+  const frac = amount % d;
+  if (frac === 0n) return whole.toString();
+  const fracStr = frac.toString().padStart(Number(decimals), "0").replace(/0+$/, "");
+  return `${whole}.${fracStr}`;
+}
+
+function shortColor(color: string): string {
+  return color.length > 16 ? `${color.slice(0, 8)}…${color.slice(-6)}` : color;
+}
 
 function AddressField({ label, value }: { label: string; value: string }) {
   return (
@@ -45,7 +62,17 @@ export function WalletUI() {
     dustAddress,
     dustBalance,
     unshieldedBalances,
+    shieldedBalances,
   } = useWallet();
+
+  // Best-effort labelling of the app's shielded token (EDDA) among the wallet's
+  // shielded balances; other colors fall back to a raw display.
+  const { deployedContractAPI, derivedState } = useContractSubscription();
+  const eddaColor = deployedContractAPI?.tokenColor;
+  const eddaSymbol = derivedState?.tokenSymbol || "EDDA";
+  const eddaDecimals = derivedState?.tokenDecimals ?? 6n;
+
+  const shieldedEntries = Object.entries(shieldedBalances ?? {});
 
   const endpoints = [
     { label: 'Substrate Node', value: serviceUriConfig?.substrateNodeUri },
@@ -104,6 +131,9 @@ export function WalletUI() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Embedded (passkey) wallet controls — only when connected via passkey */}
+            {initialAPI?.rdns === EMBEDDED_WALLET_KEY && <EmbeddedWalletCard />}
 
             {/* Addresses Card */}
             <Card className="border-border/60">
@@ -177,6 +207,33 @@ export function WalletUI() {
                         : "--"}
                     </div>
                   </div>
+                </div>
+
+                {/* Shielded token balances */}
+                <div className="mt-4">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">Shielded Balances</p>
+                  {shieldedEntries.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No shielded tokens held.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {shieldedEntries.map(([color, balance]) => {
+                        const isEdda = eddaColor === color;
+                        return (
+                          <div
+                            key={color}
+                            className="flex items-center justify-between gap-3 bg-muted/50 border border-border/60 rounded-lg px-4 py-3"
+                          >
+                            <span className="text-sm font-medium">
+                              {isEdda ? eddaSymbol : <span className="font-mono text-xs">{shortColor(color)}</span>}
+                            </span>
+                            <span className="text-sm font-semibold tabular-nums">
+                              {isEdda ? formatUnits(balance, eddaDecimals) : balance.toString()}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

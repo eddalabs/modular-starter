@@ -56,7 +56,18 @@ pnpm build   # copies proof keys/zkir into public/midnight/modular
 pnpm dev
 ```
 
-Connect Lace (undeployed network), then use the **Counter** page to increment and the **Tokens** page to mint/burn EDDA.
+Connect your wallet (undeployed network), then use the **Counter** page to increment and the **Tokens** page to mint/burn EDDA.
+
+## Wallets
+
+The app offers two connection options in the wallet dialog:
+
+- **Extension wallets** (Lace, etc.) via the Midnight dApp connector.
+- **Passkey Wallet** — an embedded wallet whose HD seed is derived from a WebAuthn passkey (PRF extension). No extension needed; the seed/keys/addresses are all computed from the passkey. Needs a platform authenticator with PRF support (Touch ID / Windows Hello / recent Android / PRF-capable security key) and a secure context (`localhost` is fine). Lives in `web/src/modules/midnight/embedded-wallet/`.
+
+The passkey seed is bound to the authenticator — if the passkey is lost and wasn't synced (iCloud/Google), the wallet is unrecoverable. The wallet dashboard (`/wallet-ui`) has a **Reveal seed (backup)** action (behind a fresh passkey confirmation) to save the seed. Proving still uses the local proof server (`127.0.0.1:6300`); in-browser proving is not enabled.
+
+**Funding the embedded wallet on standalone:** unlike Lace, the embedded wallet has its own addresses. Connect via Passkey first, copy its **Unshielded** and **Shielded** addresses from `/wallet-ui`, put them into `node/.env` (`MY_UNDEPLOYED_UNSHIELDED_ADDRESS` / `MY_UNDEPLOYED_SHIELDED_ADDRESS`), then run `pnpm deploy-standalone`. NIGHT is auto-registered for DUST generation on connect once it arrives (there's also a manual **Register for DUST** button).
 
 ## Tests
 

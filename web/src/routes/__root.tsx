@@ -1,5 +1,8 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 import * as pino from "pino";
+// Registers the embedded (passkey) wallet on window.midnight. Must run before
+// the wallet auto-reconnect effect polls for it — this side-effect import does that.
+import "@/modules/midnight/embedded-wallet/register";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MidnightMeshProvider } from "@/modules/midnight/wallet-widget/contexts/wallet";
 import { ModularAppProvider } from "@/modules/midnight/modular-sdk/contexts";

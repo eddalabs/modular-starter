@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Wallet, Hash, Coins, ArrowRight, Shield, Zap, Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 export function Home() {
   const navigate = useNavigate();

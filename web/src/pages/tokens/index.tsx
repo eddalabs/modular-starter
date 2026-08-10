@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   Copy,
+  Wallet,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,10 +31,21 @@ function toBaseUnits(whole: string, decimals: bigint): bigint | null {
   return amount;
 }
 
+/** Formats a base-unit amount as a decimal token string. */
+function formatUnits(amount: bigint, decimals: bigint): string {
+  const d = 10n ** decimals;
+  const whole = amount / d;
+  const frac = amount % d;
+  if (frac === 0n) return whole.toString();
+  const fracStr = frac.toString().padStart(Number(decimals), "0").replace(/0+$/, "");
+  return `${whole}.${fracStr}`;
+}
+
 export const Tokens = () => {
   const { deployedContractAPI, derivedState, providers } = useContractSubscription();
-  const { shieldedAddresses } = useWallet();
+  const { shieldedAddresses, shieldedBalances, refresh } = useWallet();
   const txProgress = useTransactionProgress();
+  const [refreshingBalance, setRefreshingBalance] = useState(false);
   const [appLoading, setAppLoading] = useState(true);
   const [inputError, setInputError] = useState<string | null>(null);
   const [mintAmount, setMintAmount] = useState("100");
@@ -69,6 +82,21 @@ export const Tokens = () => {
   const symbol = derivedState?.tokenSymbol || "EDDA";
   const canAct = !!deployedContractAPI && !txProgress.isProcessing;
 
+  // The wallet's shielded balance for this token's color. Balances are a
+  // snapshot updated on connect/refresh, so refresh after a tx (and offer a
+  // manual button) to keep it current.
+  const tokenColor = deployedContractAPI?.tokenColor;
+  const eddaBalance = tokenColor ? (shieldedBalances?.[tokenColor] ?? 0n) : 0n;
+
+  const refreshBalance = async () => {
+    setRefreshingBalance(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshingBalance(false);
+    }
+  };
+
   const runTx = async (kind: "mint" | "burn", whole: string) => {
     if (!deployedContractAPI) return;
     const amount = toBaseUnits(whole, decimals);
@@ -95,6 +123,8 @@ export const Tokens = () => {
     if (result !== null) {
       setLastTxHash(result.txHash);
       setMintedCoins(deployedContractAPI.getMintedCoins());
+      // Give the wallet a moment to sync the new coin, then refresh the balance.
+      setTimeout(() => void refreshBalance(), 3000);
     }
   };
 
@@ -129,6 +159,38 @@ export const Tokens = () => {
           title={activeAction === "burn" ? `Burning ${symbol}` : `Minting ${symbol}`}
           onDismiss={txProgress.reset}
         />
+
+        {/* Your balance */}
+        <Card className="mb-6 border-border/60">
+          <CardContent className="pt-5 pb-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center justify-center h-10 w-10 rounded-md bg-emerald-500/10 shrink-0">
+                  <Wallet className="h-5 w-5 text-emerald-500" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">
+                    Your {symbol} balance
+                  </p>
+                  <p className="text-2xl font-semibold tabular-nums">
+                    {deployedContractAPI ? formatUnits(eddaBalance, decimals) : "—"}
+                    <span className="ml-1.5 text-sm font-normal text-muted-foreground">{symbol}</span>
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 shrink-0"
+                disabled={!deployedContractAPI || refreshingBalance}
+                onClick={refreshBalance}
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshingBalance ? "animate-spin" : ""}`} />
+                Refresh
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Actions */}
         <Card className="mb-6 border-border/60">

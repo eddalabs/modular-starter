@@ -148,13 +148,13 @@ export class MidnightBrowserWallet {
             initialAPI,
           };
         }),
-        catchError((error, apis) =>
-          error
-            ? throwError(() => {
-                logger?.error("Unable to enable connector API");
-                return new Error("Application is not authorized");
-              })
-            : apis
+        catchError((error) =>
+          throwError(() => {
+            logger?.error({ error }, "Wallet connect failed");
+            // Preserve the underlying error message — for the embedded wallet
+            // these are user-actionable (PRF unsupported, passkey cancelled).
+            return error instanceof Error ? error : new Error("Unable to connect to the wallet.");
+          }),
         ),
         concatMap(async ({ connectedAPI, initialAPI }) => {
           if (!connectedAPI) {

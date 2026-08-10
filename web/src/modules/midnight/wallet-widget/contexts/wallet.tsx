@@ -119,6 +119,7 @@ export const useWalletStore = (logger?: Logger): WalletContext => {
   const connectWallet = useCallback(
     async (rdns: string, networkID: string) => {
       setConnectingWallet(true);
+      setError(undefined);
 
       try {
         const midnightBrowserWalletInstance =
