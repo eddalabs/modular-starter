@@ -1,0 +1,12 @@
+{
+  "network": "preview",
+  "contractAddress": "19c14bd95c5a8078a10cb32e50e204121834e1d5e8229e793ebdaabb0c293980",
+  "contractName": "modular",
+  "deployedAt": "2026-08-10T18:43:33.486Z",
+  "endpoints": {
+    "node": "https://rpc.preview.midnight.network",
+    "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
+    "indexerWS": "wss://indexer.preview.midnight.network/api/v4/graphql/ws",
+    "proofServer": "http://127.0.0.1:6300"
+  }
+}
