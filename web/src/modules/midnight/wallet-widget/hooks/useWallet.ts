@@ -21,6 +21,7 @@ export const useWallet = () => {
     connectWallet,
     disconnect,
     refresh,
+    recheckProofServer,
   } = useContext(WalletContext);
 
   if (connectWallet === undefined || disconnect === undefined) {
@@ -48,5 +49,6 @@ export const useWallet = () => {
     connectWallet,
     disconnect,
     refresh,
+    recheckProofServer,
   };
 };

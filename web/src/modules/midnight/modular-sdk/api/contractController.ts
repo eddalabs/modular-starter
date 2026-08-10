@@ -23,14 +23,19 @@ const modularCompiledContract = CompiledContract.make('modular', Modular.Contrac
 
 const MINTED_COINS_STORAGE_PREFIX = 'modular-sdk:minted-coins:';
 
+/** Public outcome of a submitted transaction. */
+export interface TxResult {
+  txHash: string;
+}
+
 export interface ContractControllerInterface {
   readonly deployedContractAddress: ContractAddress;
   readonly state$: Rx.Observable<DerivedState>;
   /** The EDDA token color (raw hex): tokenType(domain, contractAddress). */
   readonly tokenColor: string;
-  increment: () => Promise<void>;
-  mint: (amount: bigint) => Promise<void>;
-  burn: (amount: bigint) => Promise<void>;
+  increment: () => Promise<TxResult>;
+  mint: (amount: bigint) => Promise<TxResult>;
+  burn: (amount: bigint) => Promise<TxResult>;
   getMintedCoins: () => MintedCoin[];
 }
 
@@ -98,7 +103,7 @@ export class ContractController implements ContractControllerInterface {
     );
   }
 
-  async increment(): Promise<void> {
+  async increment(): Promise<TxResult> {
     this.logger?.info('incrementing counter');
     this.turns$.next({ increment: 'incrementing the counter', mint: undefined, burn: undefined });
 
@@ -112,6 +117,7 @@ export class ContractController implements ContractControllerInterface {
         },
       });
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
+      return { txHash: txData.public.txHash };
     } catch (e) {
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
       throw e;
@@ -125,7 +131,7 @@ export class ContractController implements ContractControllerInterface {
    * (execution-verified in the node test suite); the returned coin info is
    * additionally persisted to localStorage as the out-of-band record.
    */
-  async mint(amount: bigint): Promise<void> {
+  async mint(amount: bigint): Promise<TxResult> {
     this.logger?.info(`minting ${amount} token base units`);
     this.turns$.next({ increment: undefined, mint: 'minting tokens', burn: undefined });
 
@@ -143,6 +149,7 @@ export class ContractController implements ContractControllerInterface {
         },
       });
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
+      return { txHash: txData.public.txHash };
     } catch (e) {
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
       throw e;
@@ -156,7 +163,7 @@ export class ContractController implements ContractControllerInterface {
    * comes back to the user. `refundTo` is required to be non-zero by the
    * contract, so we pass our own key; it stays inert on a full burn.
    */
-  async burn(amount: bigint): Promise<void> {
+  async burn(amount: bigint): Promise<TxResult> {
     this.logger?.info(`burning ${amount} token base units`);
     this.turns$.next({ increment: undefined, mint: undefined, burn: 'burning tokens' });
 
@@ -181,6 +188,7 @@ export class ContractController implements ContractControllerInterface {
         },
       });
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
+      return { txHash: txData.public.txHash };
     } catch (e) {
       this.turns$.next({ increment: undefined, mint: undefined, burn: undefined });
       throw e;

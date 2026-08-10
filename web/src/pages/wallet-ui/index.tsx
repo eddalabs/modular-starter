@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link2, Server, Wifi, WifiOff, Wallet, RefreshCw, ExternalLink } from "lucide-react";
-import { MidnightWallet } from "@/modules/midnight/wallet-widget/ui/midnightWallet";
 import { useWallet } from "@/modules/midnight/wallet-widget/hooks/useWallet";
 
 function AddressField({ label, value }: { label: string; value: string }) {
@@ -89,7 +88,7 @@ export function WalletUI() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap items-center gap-3">
-                  <MidnightWallet />
+                  
                   <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
                     <ExternalLink className="h-3.5 w-3.5" />
                     Open

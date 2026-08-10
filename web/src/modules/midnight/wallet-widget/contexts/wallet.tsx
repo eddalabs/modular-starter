@@ -7,6 +7,7 @@ import {
   InitialAPI,
 } from "@midnight-ntwrk/dapp-connector-api";
 import { MidnightBrowserWallet } from "../api/walletController";
+import { checkProofServerStatus } from "../utils/proofServer/utils";
 import {
   DustAddress,
   DustBalance,
@@ -39,7 +40,8 @@ export interface WalletContext {
   proofServerOnline: boolean | undefined;
   connectWallet: ((rdns: string, networkID: string) => Promise<void>) | undefined;
   disconnect: () => void;
-  refresh: () => void;
+  refresh: () => Promise<void>;
+  recheckProofServer: () => Promise<boolean>;
 }
 
 export const WalletContext = createContext<WalletContext>({
@@ -60,7 +62,8 @@ export const WalletContext = createContext<WalletContext>({
   proofServerOnline: undefined,
   connectWallet: undefined,
   disconnect: () => {},
-  refresh: () => {},
+  refresh: async () => {},
+  recheckProofServer: async () => false,
 });
 
 export const MidnightMeshProvider = ({
@@ -159,9 +162,10 @@ export const useWalletStore = (logger?: Logger): WalletContext => {
     setMidnightBrowserWalletInstance(undefined);
   }, [midnightBrowserWalletInstance, logger]);
 
-  const refresh = useCallback(() => {
+  const refresh = useCallback(async () => {
     if (midnightBrowserWalletInstance === undefined) return;
-    midnightBrowserWalletInstance.refresh();
+    // refresh() is async — without awaiting it the fields below read stale values.
+    await midnightBrowserWalletInstance.refresh();
     setServiceUriConfig(midnightBrowserWalletInstance.serviceUriConfig);
     setStatus(midnightBrowserWalletInstance.status);
     setDustAddress(midnightBrowserWalletInstance.dustAddress);
@@ -172,6 +176,15 @@ export const useWalletStore = (logger?: Logger): WalletContext => {
     setUnshieldedBalances(midnightBrowserWalletInstance.unshieldedBalances);
     setProofServerOnline(midnightBrowserWalletInstance.proofServerOnline);
   }, [midnightBrowserWalletInstance]);
+
+  // On-demand proof-server probe: proofServerOnline is otherwise only set at
+  // connect/refresh time, so a user who starts the proof server later needs a
+  // way to re-check without reconnecting the wallet.
+  const recheckProofServer = useCallback(async (): Promise<boolean> => {
+    const online = await checkProofServerStatus(serviceUriConfig?.proverServerUri);
+    setProofServerOnline(online);
+    return online;
+  }, [serviceUriConfig?.proverServerUri]);
 
   useEffect(() => {
     const { rdns, networkID } = MidnightBrowserWallet.getMidnightWalletConnected();
@@ -226,5 +239,6 @@ export const useWalletStore = (logger?: Logger): WalletContext => {
     connectWallet,
     disconnect,
     refresh,
+    recheckProofServer,
   };
 };

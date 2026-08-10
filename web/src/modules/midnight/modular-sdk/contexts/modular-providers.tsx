@@ -142,15 +142,14 @@ export const Provider = ({ children, logger }: ProviderProps) => {
             ): Promise<ledger.FinalizedTransaction> {
               try {
                 logger.info({ tx, ttl }, "Balancing transaction via wallet");
+                providerCallback("balanceTxStarted");
                 const serializedTx = toHex(tx.serialize());
                 // Call wallet to balance the unsealed transaction
                 // The Lace wallet's internal implementation expects (tx, options, {sender}) where
                 // {sender} is appended by the extension's messaging layer. We must pass an options
                 // object as the second arg so {sender} lands in the correct (third) position.
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const received = await (
-                  connectedAPI as any
-                ).balanceUnsealedTransaction(serializedTx, {});
+                const received = await (connectedAPI as any).balanceUnsealedTransaction(serializedTx, {});
                 return ledger.Transaction.deserialize<
                   ledger.SignatureEnabled,
                   ledger.Proof,
@@ -162,6 +161,8 @@ export const Provider = ({ children, logger }: ProviderProps) => {
                   "Error balancing transaction via wallet",
                 );
                 throw e;
+              } finally {
+                providerCallback("balanceTxDone");
               }
             },
           }
@@ -184,7 +185,12 @@ export const Provider = ({ children, logger }: ProviderProps) => {
             submitTx: async (
               tx: ledger.FinalizedTransaction,
             ): Promise<ledger.TransactionId> => {
-              await connectedAPI.submitTransaction(toHex(tx.serialize()));
+              providerCallback("submitTxStarted");
+              try {
+                await connectedAPI.submitTransaction(toHex(tx.serialize()));
+              } finally {
+                providerCallback("submitTxDone");
+              }
               const txIdentifiers = tx.identifiers();
               const txId = txIdentifiers[0]; // Return the first transaction ID
               logger.info(

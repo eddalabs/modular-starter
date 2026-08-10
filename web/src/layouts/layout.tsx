@@ -2,6 +2,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { ReactNode } from 'react';
 import { ModeToggle } from '@/components/mode-toggle';
 import { Home, Hash, Wallet, Coins } from 'lucide-react';
+import { MidnightWallet } from '@/modules/midnight/wallet-widget/ui/midnightWallet';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -76,6 +77,9 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
               </svg>
             </a>
             <ModeToggle />
+            {/* Global wallet button + connect dialog: mounted once here so any
+                page (e.g. a WalletGateButton) can open it via setOpen(true). */}
+            <MidnightWallet />
           </div>
         </div>
       </header>

@@ -1,8 +1,8 @@
 {
   "network": "undeployed",
-  "contractAddress": "d6f4a2667f765e31039650affba14b44bbf1048d18c98865ae27ed4ca80f4d4b",
+  "contractAddress": "14b5d5f4cc57ff8993624f2a13122a23830e9968e3c3204161b3dd6736f43ec3",
   "contractName": "modular",
-  "deployedAt": "2026-08-10T10:41:38.631Z",
+  "deployedAt": "2026-08-10T13:59:33.486Z",
   "endpoints": {
     "node": "http://127.0.0.1:9944",
     "indexer": "http://127.0.0.1:8088/api/v4/graphql",
@@ -10,15 +10,15 @@
     "proofServer": "http://127.0.0.1:6300"
   },
   "funding": {
-    "address": "mn_addr_undeployed14sjfmkpl84x8ccc35km87wzdrgqxhge3xmc9a86288napwhke4hsczcvus",
+    "address": "mn_addr_undeployed1wfcukk8k9490pln2kv3vpj9z89ncnkkkwcf5vnqfvwxg7c6tz3jqa2u0ug",
     "amount": "1000",
-    "txHash": "00d0d23dad26637b438619cddfdd796f9be95a496a25c7bb45d65da589b61a6eb2"
+    "txHash": "00d90ab45f68b3d0aea6e1ef4a670c01c0cc6c9b1bd556d54b633ff0b2c592ee0e"
   },
   "tokenFunding": {
-    "address": "mn_shield-addr_undeployed1hhrt8gsx0ggywzhk2vaasuzzusr77r30phl4fzsp6dr05m6fkc9ta3r8cyfunmg7ax779kn2qe34krczglh0tp0kl7skc6e7alelgqqhwugan",
+    "address": "mn_shield-addr_undeployed1cc6h0lr8urrc9dhmeaxlj3h6rc2jpyyq8402qlv02hyssx3ac5qz9r8hy7xat9kkdpaz25sqw8zwtphy09g8j4dv548lhm7zkec6vrqrz8fn6",
     "amount": "1000000000",
-    "color": "c73e6eb8547c77900f25edbdd7e6c8348c84667919e68dd1f220be35c9d1def9",
-    "mintTxHash": "24d8eb011455de8579668fba0a216d82f6e1357abbd82a35309e396464944bbe",
-    "transferTxHash": "0037a340116328bc4c9f1af6565dc030c22aade024221c9b60ef5bdc1cea7ad9ea"
+    "color": "ac30fd3f1ab3e2b08159df1b59cfae5cff154141b1d9fc90512da6fd62366fe5",
+    "mintTxHash": "c69a84bfae2b869718502efc10729599e2bf40fdeaf330384a348ad4507c7733",
+    "transferTxHash": "0067c56267241f01fcbb0025fd706f7951107e46baa454f70cc4d9791647672f66"
   }
 }
