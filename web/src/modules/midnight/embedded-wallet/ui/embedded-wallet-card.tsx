@@ -1,5 +1,17 @@
 import { useEffect, useState } from "react";
-import { KeyRound, Copy, Check, Eye, Lock, Trash2, AlertTriangle, Zap } from "lucide-react";
+import {
+  KeyRound,
+  Copy,
+  Check,
+  Eye,
+  Lock,
+  Trash2,
+  AlertTriangle,
+  Zap,
+  RefreshCw,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/modules/midnight/wallet-widget/hooks/useWallet";
@@ -10,6 +22,34 @@ import {
   forgetEmbeddedCredential,
 } from "../register";
 
+interface SyncStatus {
+  isSynced: boolean;
+  connected: boolean;
+  percent: number | null;
+}
+
+// Derive a display-friendly sync status from the live FacadeState. The progress
+// fields are wallet/transaction indices (not block heights), so the percentage
+// is an "applied vs highest" ratio — a fine progress hint. Typed loosely since
+// EmbeddedSession.latestState is `any`.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function deriveSync(state: any): SyncStatus {
+  const sp = state?.shielded?.progress;
+  const up = state?.unshielded?.progress;
+  const dp = state?.dust?.progress;
+  const connected =
+    (sp?.isConnected ?? true) && (up?.isConnected ?? true) && (dp?.isConnected ?? true);
+
+  let percent: number | null = null;
+  const applied = sp?.appliedIndex;
+  const highest = sp?.highestIndex;
+  if (typeof applied === "bigint" && typeof highest === "bigint" && highest > 0n) {
+    percent = Math.max(0, Math.min(100, Math.round((Number(applied) * 100) / Number(highest))));
+  }
+
+  return { isSynced: !!state?.isSynced, connected, percent };
+}
+
 /**
  * Dashboard card for the embedded (passkey) wallet. Rendered on /wallet-ui only
  * when the active connection is the embedded wallet. Everything else on that
@@ -17,16 +57,40 @@ import {
  * wallet context.
  */
 export function EmbeddedWalletCard() {
-  const { disconnect } = useWallet();
+  const { disconnect, refresh } = useWallet();
   const info = getEmbeddedSessionInfo();
+  const session = info.session;
   const [seed, setSeed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const [resyncing, setResyncing] = useState(false);
+  const [sync, setSync] = useState<SyncStatus | null>(null);
 
   // Never leave the seed in memory when the card unmounts.
   useEffect(() => () => setSeed(null), []);
+
+  // Live sync status from the wallet facade's state stream.
+  useEffect(() => {
+    if (!session) {
+      setSync(null);
+      return;
+    }
+    const subscription = session.wallet.state().subscribe((state) => {
+      setSync(deriveSync(state));
+    });
+    return () => subscription.unsubscribe();
+  }, [session]);
+
+  const handleResync = async () => {
+    setResyncing(true);
+    try {
+      await refresh();
+    } finally {
+      setResyncing(false);
+    }
+  };
 
   const handleReveal = async () => {
     setError(null);
@@ -93,6 +157,39 @@ export function EmbeddedWalletCard() {
               · created {new Date(info.createdAt).toLocaleDateString()}
             </span>
           )}
+        </div>
+
+        {/* Sync status */}
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
+          <div className="flex items-center gap-2 text-sm">
+            {!session || !sync ? (
+              <span className="text-muted-foreground">Wallet status: —</span>
+            ) : sync.isSynced ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">Synced</span>
+              </>
+            ) : (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
+                <span className="font-medium text-amber-600 dark:text-amber-400">
+                  Syncing{sync.percent !== null ? ` — ${sync.percent}%` : "…"}
+                  {!sync.connected ? " · reconnecting" : ""}
+                </span>
+              </>
+            )}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 shrink-0"
+            disabled={resyncing || !session}
+            title="Re-read the wallet's state and balances"
+            onClick={handleResync}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${resyncing ? "animate-spin" : ""}`} />
+            {resyncing ? "Resyncing…" : "Resync"}
+          </Button>
         </div>
 
         <div className="flex flex-wrap gap-2">
