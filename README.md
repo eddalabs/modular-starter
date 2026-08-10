@@ -2,6 +2,8 @@
 
 A pnpm + turbo monorepo starter for [Midnight](https://midnight.network) DApps built around a single **modular contract**: independent Compact modules (a public counter and a native shielded token) composed into one deployed contract, with a Node SDK layer, real-transaction tests, and a React frontend.
 
+**Live demo:** https://template.preview.eddalabs.io/
+
 ## Workspace layout
 
 | Package | Path | What it is |
