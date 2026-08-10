@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm copy-contract-keys && vite build",
+    "build": "pnpm build-contract && pnpm copy-contract-keys && vite build",
+    "build-contract": "test -f ../contract/dist/index.js || pnpm --filter @eddalabs/contract build",
     "lint": "eslint .",
     "preview": "vite preview",
     "copy-contract-keys": "mkdir -p ./public/midnight/modular/keys && mkdir -p ./public/midnight/modular/zkir && cp -r ../contract/src/managed/modular/keys/* ./public/midnight/modular/keys && cp -r ../contract/src/managed/modular/zkir/* ./public/midnight/modular/zkir"
