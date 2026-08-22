@@ -10,6 +10,8 @@
     "deploy-standalone": "cd node && pnpm deploy-standalone",
     "standalone-down": "cd node && pnpm standalone-down",
     "dev:frontend": "cd web && pnpm dev",
+    "dev:frontend-next": "cd web-next && pnpm dev",
+    "build-production-next": "cd contract && pnpm build && cd ../web-next && pnpm build",
     "lint": "turbo run lint"
   },
   "engines": {

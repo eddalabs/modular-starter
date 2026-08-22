@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+*.local
+next-env.d.ts
+*.tsbuildinfo
+# copied contract artifacts
+public/midnight/
