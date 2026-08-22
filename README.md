@@ -11,6 +11,7 @@ A pnpm + turbo monorepo starter for [Midnight](https://midnight.network) DApps b
 | `@eddalabs/contract` | `contract/` | The Compact contract (`src/modular.compact`) composed from modules under `src/modules/`, plus simulator-based unit tests |
 | `@eddalabs/node` | `node/` | Node-side SDK (`src/api.ts`), deploy scripts (`src/deploy/`), and integration tests that run real transactions against a dockerized standalone network |
 | `@eddalabs/web` | `web/` | Vite + React frontend (TanStack Router, Lace wallet via the dApp connector) with the contract SDK under `src/modules/midnight/modular-sdk/` |
+| `@eddalabs/web-next` | `web-next/` | The same frontend on Next.js 16 App Router (Turbopack). Same pages, wallet widget and `modular-sdk`; see [`web-next/README.md`](web-next/README.md) |
 
 ## The modular contract
 
@@ -55,6 +56,15 @@ This starts the docker stack (`standalone.yml`), deploys the contract, funds you
 cd web
 echo "VITE_CONTRACT_ADDRESS=<contractAddress from deployments/undeployed.json>" > .env
 pnpm build   # copies proof keys/zkir into public/midnight/modular
+pnpm dev
+```
+
+Or the Next.js variant (same app, port 3000):
+
+```bash
+cd web-next
+echo "NEXT_PUBLIC_CONTRACT_ADDRESS=<contractAddress from deployments/undeployed.json>" > .env
+pnpm build
 pnpm dev
 ```
 

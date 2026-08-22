@@ -64,3 +64,6 @@ jspm_packages/
 # Frontend build artifacts (copied from contract source during build)
 web/public/midnight/
 
+web-next/public/midnight/
+web-next/.next/
+web-next/next-env.d.ts

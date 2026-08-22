@@ -2,6 +2,7 @@ packages:
   - "node"
   - "contract"
   - "web"
+  - "web-next"
 onlyBuiltDependencies:
   - "@swc/core"
   - classic-level
